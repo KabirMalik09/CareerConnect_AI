@@ -1,0 +1,36 @@
+@startuml sequence-apply
+
+title Apply for Placement Drive — Happy Path
+
+actor Student
+participant "ApplicationController" as AC
+participant "ApplicationService" as AS
+participant "StudentRepository" as SR
+participant "DriveRepository" as DR
+participant "EligibilityPolicy" as EP
+participant "ApplicationRepository" as AR
+
+Student -> AC: POST /api/drives/{driveId}/applications\n{ studentId }
+AC -> AS: apply(studentId, driveId)
+
+AS -> SR: findById(studentId)
+SR --> AS: Student
+
+AS -> DR: findById(driveId)
+DR --> AS: PlacementDrive
+
+AS -> AS: drive.isDeadlinePassed() → false
+
+AS -> EP: evaluate(student, drive)
+EP --> AS: EligibilityResult(eligible=true)
+
+AS -> AR: findByStudentIdAndDriveId(studentId, driveId)
+AR --> AS: Optional.empty()
+
+AS -> AR: save(new Application(SUBMITTED))
+AR --> AS: Application
+
+AS --> AC: Application
+AC --> Student: 201 Created\n{ id, studentId, driveId, status: "SUBMITTED" }
+
+@enduml

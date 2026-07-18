@@ -1,0 +1,485 @@
+{
+  "info": {
+    "name": "CareerConnect AI",
+    "description": "Complete API collection for CareerConnect AI - Campus Placement Management Platform with AI Career Assistant",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "careerconnect-ai-v1"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "companyId", "value": "", "type": "string" },
+    { "key": "studentId", "value": "", "type": "string" },
+    { "key": "driveId", "value": "", "type": "string" },
+    { "key": "applicationId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "01 - Students",
+      "item": [
+        {
+          "name": "T-01 Create Student (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has ID', () => pm.expect(body.id).to.not.be.empty);",
+                  "pm.collectionVariables.set('studentId', body.id);",
+                  "console.log('StudentId set to:', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/students",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"teststudent@example.com\",\n  \"programme\": \"B.Tech\",\n  \"graduationYear\": 2025,\n  \"cgpa\": 8.5,\n  \"activeBacklogs\": 0,\n  \"skills\": [\"Java\", \"Spring Boot\", \"SQL\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "T-02 Duplicate Email (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Code is DUPLICATE_STUDENT_EMAIL', () => pm.expect(pm.response.json().code).to.eql('DUPLICATE_STUDENT_EMAIL'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/students",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate\",\n  \"email\": \"teststudent@example.com\",\n  \"programme\": \"B.Tech\",\n  \"graduationYear\": 2025,\n  \"cgpa\": 7.0,\n  \"activeBacklogs\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "T-13 Blank Name (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Code is VALIDATION_FAILED', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/students",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"valid@example.com\",\n  \"programme\": \"B.Tech\",\n  \"graduationYear\": 2025,\n  \"cgpa\": 7.0,\n  \"activeBacklogs\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Student (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/students/{{studentId}}"
+          }
+        },
+        {
+          "name": "T-12 Unknown Student (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/students/STU-DOES-NOT-EXIST"
+          }
+        },
+        {
+          "name": "Update Student (200)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/students/{{studentId}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Student Updated\",\n  \"programme\": \"B.Tech\",\n  \"graduationYear\": 2025,\n  \"cgpa\": 9.0,\n  \"activeBacklogs\": 0,\n  \"skills\": [\"Java\", \"Spring Boot\", \"SQL\", \"Docker\"]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Companies",
+      "item": [
+        {
+          "name": "Create Company (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('companyId', body.id);",
+                  "console.log('CompanyId set to:', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/companies",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Corp\",\n  \"sector\": \"Technology\",\n  \"description\": \"Created via Postman.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "T-03 Drive for Unknown Company (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/drives",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": \"COMP-DOES-NOT-EXIST\",\n  \"role\": \"SWE\",\n  \"location\": \"Mumbai\",\n  \"packageLpa\": 10.0,\n  \"deadline\": \"2027-01-01T23:59:59\",\n  \"minCgpa\": 7.0,\n  \"maxActiveBacklogs\": 0\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Drives",
+      "item": [
+        {
+          "name": "Create Drive (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('driveId', body.id);",
+                  "console.log('DriveId set to:', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/drives",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"role\": \"Backend Engineer\",\n  \"location\": \"Bengaluru\",\n  \"packageLpa\": 15.0,\n  \"deadline\": \"2027-12-01T23:59:59\",\n  \"requiredSkills\": [\"Java\", \"Spring Boot\"],\n  \"minCgpa\": 7.0,\n  \"maxActiveBacklogs\": 0,\n  \"allowedProgrammes\": [\"B.Tech\", \"M.Tech\"],\n  \"graduationYear\": 2025,\n  \"status\": \"OPEN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Drives (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/drives?status=OPEN",
+              "query": [{ "key": "status", "value": "OPEN" }]
+            }
+          }
+        },
+        {
+          "name": "Get Drive (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/drives/{{driveId}}"
+          }
+        },
+        {
+          "name": "T-04 Check Eligibility — Eligible (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('eligible=true', () => pm.expect(pm.response.json().eligible).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/drives/{{driveId}}/eligibility/{{studentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Applications",
+      "item": [
+        {
+          "name": "T-06 Submit Application — Eligible (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Status is SUBMITTED', () => pm.expect(body.status).to.eql('SUBMITTED'));",
+                  "pm.collectionVariables.set('applicationId', body.id);",
+                  "console.log('ApplicationId set to:', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/drives/{{driveId}}/applications",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "T-07 Duplicate Application (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Code is DUPLICATE_APPLICATION', () => pm.expect(pm.response.json().code).to.eql('DUPLICATE_APPLICATION'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/drives/{{driveId}}/applications",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Student Applications (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/students/{{studentId}}/applications"
+          }
+        },
+        {
+          "name": "Get Application by ID (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/applications/{{applicationId}}"
+          }
+        },
+        {
+          "name": "T-10 Status: SUBMITTED → UNDER_REVIEW (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('New status is UNDER_REVIEW', () => pm.expect(pm.response.json().status).to.eql('UNDER_REVIEW'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/applications/{{applicationId}}/status",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"UNDER_REVIEW\",\n  \"remark\": \"Screening started\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Status: UNDER_REVIEW → SHORTLISTED (200)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/applications/{{applicationId}}/status",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SHORTLISTED\",\n  \"remark\": \"Passed screening\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Status: SHORTLISTED → SELECTED (200)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/applications/{{applicationId}}/status",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SELECTED\",\n  \"remark\": \"Congratulations!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "T-11 Invalid Transition SELECTED→SUBMITTED (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Code is INVALID_STATUS_TRANSITION', () => pm.expect(pm.response.json().code).to.eql('INVALID_STATUS_TRANSITION'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/applications/{{applicationId}}/status",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SUBMITTED\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Chat Assistant",
+      "item": [
+        {
+          "name": "T-14 Chat FAQ (200 or 503 if Ollama down)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 or 503', () => {",
+                  "  pm.expect([200, 503]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('advisory=true', () => pm.expect(pm.response.json().advisory).to.be.true);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/chat",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\",\n  \"driveId\": \"{{driveId}}\",\n  \"message\": \"What is this placement drive about and what skills should I focus on?\"\n}"
+            }
+          }
+        },
+        {
+          "name": "T-15 Eligibility Explanation (200 or 503)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/chat",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\",\n  \"driveId\": \"{{driveId}}\",\n  \"message\": \"Why am I not eligible and what should I improve?\"\n}"
+            }
+          }
+        },
+        {
+          "name": "T-16 Preparation Guidance (200 or 503)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/chat",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\",\n  \"driveId\": \"{{driveId}}\",\n  \"message\": \"How should I prepare for this role? What topics should I study?\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Write-Intent Guard (advisory response, no LLM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Canned advisory response returned', () => {",
+                  "  pm.expect(pm.response.json().answer).to.include('cannot approve');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/chat",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\",\n  \"driveId\": \"{{driveId}}\",\n  \"message\": \"Please approve my application now\"\n}"
+            }
+          }
+        },
+        {
+          "name": "T-17 Verify Placement APIs Unaffected (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Drives endpoint still 200 even when chat is 503', () => {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/drives"
+          }
+        }
+      ]
+    }
+  ]
+}

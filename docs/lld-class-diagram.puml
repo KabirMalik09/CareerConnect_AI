@@ -1,0 +1,177 @@
+@startuml CareerConnectAI Class Diagram
+
+!theme plain
+skinparam classAttributeIconSize 0
+
+package "domain.entity" {
+  class Student {
+    - id: String
+    - name: String
+    - email: String
+    - programme: String
+    - graduationYear: int
+    - cgpa: double
+    - activeBacklogs: int
+    - skills: Set<String>
+    + updateProfile(...)
+  }
+
+  class Company {
+    - id: String
+    - name: String
+    - sector: String
+    - description: String
+  }
+
+  class PlacementDrive {
+    - id: String
+    - companyId: String
+    - role: String
+    - location: String
+    - packageLpa: double
+    - deadline: LocalDateTime
+    - requiredSkills: Set<String>
+    - minCgpa: double
+    - maxActiveBacklogs: int
+    - allowedProgrammes: Set<String>
+    - graduationYear: Integer
+    - status: DriveStatus
+    + isDeadlinePassed(): boolean
+    + close()
+  }
+
+  class Application {
+    - id: String
+    - studentId: String
+    - driveId: String
+    - status: ApplicationStatus
+    - submittedAt: LocalDateTime
+    - statusHistory: List<StatusHistoryEntry>
+    + transitionTo(status, remark)
+  }
+}
+
+package "domain.enums" {
+  enum ApplicationStatus {
+    SUBMITTED
+    UNDER_REVIEW
+    SHORTLISTED
+    SELECTED
+    REJECTED
+    WITHDRAWN
+  }
+
+  enum DriveStatus {
+    DRAFT
+    OPEN
+    CLOSED
+  }
+}
+
+package "domain.value" {
+  class EligibilityResult {
+    - eligible: boolean
+    - reasons: List<String>
+    + eligible(): EligibilityResult
+    + ineligible(reasons): EligibilityResult
+  }
+}
+
+package "policy" {
+  interface EligibilityPolicy {
+    + evaluate(Student, PlacementDrive): EligibilityResult
+  }
+
+  class CompositeEligibilityPolicy {
+    - criteria: List<EligibilityPolicy>
+    + evaluate(Student, PlacementDrive): EligibilityResult
+  }
+
+  class CgpaCriterion
+  class BacklogCriterion
+  class ProgrammeCriterion
+  class GraduationYearCriterion
+  class SkillsCriterion
+}
+
+package "repository" {
+  interface StudentRepository
+  interface CompanyRepository
+  interface DriveRepository
+  interface ApplicationRepository
+
+  class InMemoryStudentRepository {
+    - store: ConcurrentHashMap
+  }
+  class InMemoryCompanyRepository {
+    - store: ConcurrentHashMap
+  }
+  class InMemoryDriveRepository {
+    - store: ConcurrentHashMap
+  }
+  class InMemoryApplicationRepository {
+    - store: ConcurrentHashMap
+    - studentDriveIndex: ConcurrentHashMap
+  }
+}
+
+package "chat" {
+  interface ChatClient {
+    + send(ChatRequest): ChatResponse
+  }
+
+  class OllamaChatClient {
+    + send(ChatRequest): ChatResponse
+  }
+
+  class ChatRequest
+  class ChatResponse
+}
+
+package "service" {
+  class StudentService
+  class CompanyService
+  class DriveService
+  class EligibilityService
+  class ApplicationService
+  class CareerAssistantService
+}
+
+package "web.controller" {
+  class StudentController
+  class CompanyController
+  class DriveController
+  class ApplicationController
+  class ChatController
+}
+
+' Relationships
+EligibilityPolicy <|.. CompositeEligibilityPolicy
+EligibilityPolicy <|.. CgpaCriterion
+EligibilityPolicy <|.. BacklogCriterion
+EligibilityPolicy <|.. ProgrammeCriterion
+EligibilityPolicy <|.. GraduationYearCriterion
+EligibilityPolicy <|.. SkillsCriterion
+CompositeEligibilityPolicy o-- EligibilityPolicy
+
+ChatClient <|.. OllamaChatClient
+
+StudentRepository <|.. InMemoryStudentRepository
+CompanyRepository <|.. InMemoryCompanyRepository
+DriveRepository <|.. InMemoryDriveRepository
+ApplicationRepository <|.. InMemoryApplicationRepository
+
+ApplicationService --> ApplicationRepository
+ApplicationService --> StudentRepository
+ApplicationService --> DriveRepository
+ApplicationService --> EligibilityPolicy
+
+CareerAssistantService --> StudentRepository
+CareerAssistantService --> DriveRepository
+CareerAssistantService --> EligibilityPolicy
+CareerAssistantService --> ChatClient
+
+Application --> ApplicationStatus
+PlacementDrive --> DriveStatus
+
+@enduml

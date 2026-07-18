@@ -1,0 +1,50 @@
+@startuml sequence-chat
+
+title AI Chat — Eligibility Explanation Flow
+
+actor Student
+participant "ChatController" as CC
+participant "CareerAssistantService" as CAS
+participant "StudentRepository" as SR
+participant "DriveRepository" as DR
+participant "EligibilityPolicy" as EP
+participant "ChatClient\n(interface)" as CI
+participant "OllamaChatClient\n(adapter)" as OCC
+participant "Ollama :11434" as OLL
+
+Student -> CC: POST /api/chat\n{ studentId, driveId, message }
+
+CC -> CAS: ask(studentId, driveId, message)
+
+CAS -> CAS: isWriteIntent(message) → false
+
+CAS -> SR: findById(studentId)
+SR --> CAS: Student
+
+CAS -> DR: findById(driveId)
+DR --> CAS: PlacementDrive
+
+CAS -> EP: evaluate(student, drive)
+EP --> CAS: EligibilityResult (deterministic)
+
+CAS -> CAS: buildContext(student, drive, eligibility)
+
+CAS -> CI: send(ChatRequest[system+user messages])
+CI -> OCC: send(ChatRequest)
+OCC -> OLL: POST /api/chat\n{ model, messages, stream:false }
+OLL --> OCC: { message: { content: "..." } }
+OCC --> CI: ChatResponse
+CI --> CAS: ChatResponse
+
+CAS --> CC: ChatResponse(advisory=true)
+CC --> Student: 200 OK\n{ answer, model, advisory:true }
+
+note over OCC,OLL
+  If Ollama is DOWN:
+  ResourceAccessException →
+  ChatServiceUnavailableException →
+  GlobalExceptionHandler →
+  503 (chat only, placement APIs unaffected)
+end note
+
+@enduml

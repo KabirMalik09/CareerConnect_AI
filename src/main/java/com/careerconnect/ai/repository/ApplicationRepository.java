@@ -24,4 +24,5 @@ public interface ApplicationRepository {
     Optional<Application> findByStudentIdAndDriveId(String studentId, String driveId);
 
     List<Application> findAll();
+    
 }
